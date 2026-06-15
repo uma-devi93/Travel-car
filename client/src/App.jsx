@@ -1,7 +1,5 @@
 import React from "react";
-
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
-
 
 import Navbar from "./components/Navbar";
 
@@ -24,6 +22,24 @@ import AdminDashboard from "./pages/AdminDashboard";
 
 import "./index.css";
 
+// Protected Layout Wrapper for Customer
+const ProtectedRoute = ({ children }) => {
+  const token = localStorage.getItem("token");
+  if (!token) {
+    return <Navigate to="/login" replace />;
+  }
+  return children;
+};
+
+// Protected Layout Wrapper for Admin
+const AdminProtectedRoute = ({ children }) => {
+  const adminToken = localStorage.getItem("adminLoggedIn");
+  if (!adminToken) {
+    return <Navigate to="/adminlogin" replace />;
+  }
+  return children;
+};
+
 function App() {
   return (
     <Router>
@@ -36,28 +52,24 @@ function App() {
         <Route path="/register" element={<CustomerRegister />} />
         <Route path="/login" element={<CustomerLogin />} />
 
-        {/* Protect CarBooking Route */}
+        {/* Protect CarBooking Route with Wrapper */}
         <Route
-  path="/carbooking"
-  element={
-    localStorage.getItem("token") ? (
-      <CustomerCarBooking />
-    ) : (
-      <Navigate to="/login" replace />
-    )
-  }
-/>
+          path="/carbooking"
+          element={
+            <ProtectedRoute>
+              <CustomerCarBooking />
+            </ProtectedRoute>
+          }
+        />
 
         {/* ADMIN ROUTES */}
         <Route path="/adminlogin" element={<AdminLogin />} />
         <Route
           path="/admin/dashboard"
           element={
-            localStorage.getItem("adminLoggedIn") ? (
+            <AdminProtectedRoute>
               <AdminDashboard />
-            ) : (
-              <AdminLogin />
-            )
+            </AdminProtectedRoute>
           }
         />
 
