@@ -1,5 +1,7 @@
 import React from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+
 
 import Navbar from "./components/Navbar";
 
@@ -36,15 +38,15 @@ function App() {
 
         {/* Protect CarBooking Route */}
         <Route
-          path="/carbooking"
-          element={
-            localStorage.getItem("token") ? (
-              <CustomerCarBooking />
-            ) : (
-              <CustomerLogin />
-            )
-          }
-        />
+  path="/carbooking"
+  element={
+    localStorage.getItem("token") ? (
+      <CustomerCarBooking />
+    ) : (
+      <Navigate to="/login" replace />
+    )
+  }
+/>
 
         {/* ADMIN ROUTES */}
         <Route path="/adminlogin" element={<AdminLogin />} />
