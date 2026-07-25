@@ -2,6 +2,12 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
+// ✅ Dynamic Base URL: Vercel Env Variable (Vite/CRA) illana Render Direct URL-a edukum
+const API_BASE_URL =
+  import.meta.env?.VITE_API_URL ||
+  process.env?.REACT_APP_API_URL ||
+  "https://travel-car-2.onrender.com";
+
 export default function Register() {
   const navigate = useNavigate();
 
@@ -49,29 +55,25 @@ export default function Register() {
     try {
       setLoading(true);
 
-      // ✅ FIX 1: Render backend deployed URL-ai payanpaduthugirom
-      const res = await axios.post(
-        "https://travel-car-2.onrender.com/api/auth/register",
-        {
-          name: userName,
-          email: userEmail,
-          password: userPassword,
-        }
-      );
+      // ✅ Dynamic URL implementation
+      const res = await axios.post(`${API_BASE_URL}/api/auth/register`, {
+        name: userName,
+        email: userEmail,
+        password: userPassword,
+      });
 
       alert(res.data?.msg || res.data?.message || "Registered Successfully! 🎉");
       navigate("/login");
     } catch (error) {
-      // ✅ FIX 2: Correct Syntax & Safe Error Handling
       console.error(
         "❌ REGISTER ERROR:",
         error.response?.data?.message || error.response?.data?.msg || error.message || error
       );
-      
+
       alert(
         error.response?.data?.message ||
-        error.response?.data?.msg ||
-        "Register Failed: Backend Network Error"
+          error.response?.data?.msg ||
+          "Register Failed: Backend Network Error"
       );
     } finally {
       setLoading(false);
@@ -83,14 +85,10 @@ export default function Register() {
       style={{
         ...styles.wrapper,
         backgroundImage:
-          "url('https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?q=80&w=1000')", // Fixed image link
+          "url('https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?q=80&w=1000')",
       }}
     >
-      <form
-        style={styles.form}
-        onSubmit={handleSubmit}
-        autoComplete="off"
-      >
+      <form style={styles.form} onSubmit={handleSubmit} autoComplete="off">
         <h2 style={styles.title}>Register</h2>
 
         <input
@@ -126,11 +124,7 @@ export default function Register() {
           required
         />
 
-        <button
-          type="submit"
-          style={styles.button}
-          disabled={loading}
-        >
+        <button type="submit" style={styles.button} disabled={loading}>
           {loading ? "Registering..." : "Submit"}
         </button>
 
