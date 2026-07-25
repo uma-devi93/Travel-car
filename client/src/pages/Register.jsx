@@ -2,11 +2,18 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
-// ✅ Dynamic Base URL: Vercel Env Variable (Vite/CRA) illana Render Direct URL-a edukum
-const API_BASE_URL =
-  import.meta.env?.VITE_API_URL ||
-  process.env?.REACT_APP_API_URL ||
-  "https://travel-car-2.onrender.com";
+// ✅ Safe dynamic base URL (Vite / CRA / Direct Render Fallback)
+const getApiBaseUrl = () => {
+  if (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.VITE_API_URL) {
+    return import.meta.env.VITE_API_URL;
+  }
+  if (typeof process !== "undefined" && process.env && process.env.REACT_APP_API_URL) {
+    return process.env.REACT_APP_API_URL;
+  }
+  return "https://travel-car-2.onrender.com";
+};
+
+const API_BASE_URL = getApiBaseUrl();
 
 export default function Register() {
   const navigate = useNavigate();
@@ -55,7 +62,7 @@ export default function Register() {
     try {
       setLoading(true);
 
-      // ✅ Dynamic URL implementation
+      // ✅ Dynamic URL API Request
       const res = await axios.post(`${API_BASE_URL}/api/auth/register`, {
         name: userName,
         email: userEmail,
