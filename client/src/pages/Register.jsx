@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios"; // 🌟 API instance-ku bathila direct axios-ai import seigirom
+import axios from "axios";
 
 export default function Register() {
   const navigate = useNavigate();
@@ -26,7 +26,7 @@ export default function Register() {
     e.preventDefault();
 
     const userName = form.name.trim();
-    const userEmail = form.email.trim().toLowerCase(); // Extra spaces matrum capital letters-ai thavirkkum
+    const userEmail = form.email.trim().toLowerCase();
     const userPassword = form.password;
 
     // FRONTEND VALIDATION
@@ -49,9 +49,9 @@ export default function Register() {
     try {
       setLoading(true);
 
-      // 🌟 Login page-il ullathu pola direct port 5000 server-ukku data-vai anuppugiறோம்
+      // ✅ FIX 1: Render backend deployed URL-ai payanpaduthugirom
       const res = await axios.post(
-        "http://localhost:5000/api/auth/register",
+        "https://travel-car-2.onrender.com/api/auth/register",
         {
           name: userName,
           email: userEmail,
@@ -59,11 +59,20 @@ export default function Register() {
         }
       );
 
-      alert(res.data.msg || "Registered Successfully! 🎉");
+      alert(res.data?.msg || res.data?.message || "Registered Successfully! 🎉");
       navigate("/login");
     } catch (error) {
-      console.error("❌ REGISTER ERROR:", error.response?.data);
-      alert(error.response?.data?.msg || "Register Failed: Backend Error");
+      // ✅ FIX 2: Correct Syntax & Safe Error Handling
+      console.error(
+        "❌ REGISTER ERROR:",
+        error.response?.data?.message || error.response?.data?.msg || error.message || error
+      );
+      
+      alert(
+        error.response?.data?.message ||
+        error.response?.data?.msg ||
+        "Register Failed: Backend Network Error"
+      );
     } finally {
       setLoading(false);
     }
@@ -74,7 +83,7 @@ export default function Register() {
       style={{
         ...styles.wrapper,
         backgroundImage:
-          "url('https://unsplash.com')",
+          "url('https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?q=80&w=1000')", // Fixed image link
       }}
     >
       <form
@@ -128,7 +137,7 @@ export default function Register() {
         <p style={{ textAlign: "center", marginTop: "5px", color: "black" }}>
           Already have an account?{" "}
           <span
-            style={{ color: "blue", cursor: "pointer" }}
+            style={{ color: "blue", cursor: "pointer", fontWeight: "bold" }}
             onClick={() => navigate("/login")}
           >
             Login
