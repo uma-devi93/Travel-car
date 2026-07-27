@@ -1,6 +1,5 @@
 import React from "react";
-// ❌ BrowserRouter-ku badhula ✅ HashRouter import pannunga
-import { HashRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
 
@@ -9,6 +8,7 @@ import CustomerRegister from "./pages/Register";
 import CustomerCarBooking from "./pages/CarBooking";
 
 import AdminLogin from "./pages/AdminLogin";
+import AdminDashboard from "./pages/AdminDashboard";
 
 import Home from "./pages/Home";
 import About from "./pages/About";
@@ -19,41 +19,44 @@ import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
 import Refund from "./pages/Refund";
 import Cancel from "./pages/Cancel";
-import AdminDashboard from "./pages/AdminDashboard";
 
 import "./index.css";
 
-// Protected Layout Wrapper for Customer
+// Customer Protected Route
 const ProtectedRoute = ({ children }) => {
   const token = localStorage.getItem("token");
+
   if (!token) {
     return <Navigate to="/login" replace />;
   }
+
   return children;
 };
 
-// Protected Layout Wrapper for Admin
+// Admin Protected Route
 const AdminProtectedRoute = ({ children }) => {
   const adminToken = localStorage.getItem("adminLoggedIn");
+
   if (!adminToken) {
     return <Navigate to="/adminlogin" replace />;
   }
+
   return children;
 };
 
 function App() {
   return (
-    <Router>
+    <>
       <Navbar />
 
       <Routes>
+        {/* Home */}
         <Route path="/" element={<Home />} />
 
-        {/* CUSTOMER ROUTES */}
+        {/* Customer */}
         <Route path="/register" element={<CustomerRegister />} />
         <Route path="/login" element={<CustomerLogin />} />
 
-        {/* Protect CarBooking Route with Wrapper */}
         <Route
           path="/carbooking"
           element={
@@ -63,8 +66,9 @@ function App() {
           }
         />
 
-        {/* ADMIN ROUTES */}
+        {/* Admin */}
         <Route path="/adminlogin" element={<AdminLogin />} />
+
         <Route
           path="/admin/dashboard"
           element={
@@ -74,7 +78,7 @@ function App() {
           }
         />
 
-        {/* STATIC PAGES */}
+        {/* Static Pages */}
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/affiliate" element={<Affiliate />} />
@@ -84,7 +88,7 @@ function App() {
         <Route path="/refund" element={<Refund />} />
         <Route path="/cancel" element={<Cancel />} />
       </Routes>
-    </Router>
+    </>
   );
 }
 
